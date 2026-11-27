@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Random Forest Regressor</title>
+<meta name="description" content="Random Forest Regressor — interaktiv taqdimot">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport">
+<div id="stage">
+
+<!-- ================= 1 ================= -->
+<section class="slide" data-n="1">
+  <svg class="forest" viewBox="0 0 1280 230" preserveAspectRatio="xMidYMax slice"></svg>
+  <div class="title-wrap">
+    <div>
+      <div class="kicker a" style="--d:0">Machine Learning · Ansambl usullari</div>
+      <h1 class="big-title a" style="--d:1"><span>Random Forest</span><br>Regressor</h1>
+      <p class="lead a" style="--d:2">Bitta daraxt adashadi. Yuzta daraxt birgalikda — deyarli adashmaydi. 🌲🌲🌲</p>
+      <div class="team a" style="--d:3" id="teamList"></div>
+    </div>
+    <div class="a" style="--d:3">
+      <div class="qr-card">
+        <div class="qr" id="qr1"></div>
+        <p>📱 O'yinga kirish</p>
+        <small class="qr-url"></small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="slide" data-n="2">
+  <h2 class="a"><span class="num">01</span>Regressiya nima?</h2>
+  <p class="sub a" style="--d:1">Model kategoriya emas, <b class="hl">son</b> bashorat qiladi</p>
+  <div class="row">
+    <div class="col a" style="--d:2">
+      <canvas id="c2" width="700" height="430"></canvas>
+      <div class="btns">
+        <button class="btn primary" id="b2show">▶ Ma'lumotni ko'rsatish</button>
+        <button class="btn" id="b2line">📏 To'g'ri chiziq</button>
+        <button class="btn" id="b2curve">🌲 Random Forest</button>
+      </div>
+    </div>
+    <div class="col" style="width:430px">
+      <div class="vs a" style="--d:3">
+        <div class="card"><h3>🏷️ Klassifikatsiya</h3><div class="q">"Qaysi?"</div><p>Javob — sinf</p>
+          <ul class="ex"><li>📧 Spammi yoki yo'q?</li><li>🐱 Mushukmi, itmi?</li></ul></div>
+        <div class="card" style="border-color:var(--green)"><h3>📈 Regressiya</h3><div class="q hl">"Qancha?"</div><p>Javob — son</p>
+          <ul class="ex"><li>🏠 Uy narxi</li><li>🌡️ Ertangi harorat</li></ul></div>
+      </div>
+      <div class="card a" style="--d:4">
+        <p style="margin:0;font-size:17px;line-height:1.5">Har bir nuqta — <b>sotilgan uy</b>.<br>
+        <span class="bl">X</span> = maydon (m²), <span class="am">Y</span> = narx (ming $).<br>
+        Vazifa: <b class="hl">yangi uy narxini topish</b>.</p>
+      </div>
+      <div class="card a" style="--d:5"><p style="margin:0;font-size:16px;color:var(--muted);line-height:1.5">Hayot to'g'ri chiziq emas. Bizga egri-bugri bog'lanishlarni <b style="color:var(--text)">o'zi topadigan</b> model kerak.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="slide" data-n="3">
+  <h2 class="a"><span class="num">02</span>Decision Tree — savollar zanjiri</h2>
+  <p class="sub a" style="--d:1">Har bir savol ma'lumotni ikkiga bo'ladi. Bargdagi javob = <b class="hl">guruhning o'rtachasi</b></p>
+  <div class="row">
+    <div class="col a" style="--d:2">
+      <canvas id="c3" width="620" height="410"></canvas>
+      <div class="btns">
+        <button class="btn" id="b3back">◀ Orqaga</button>
+        <button class="btn primary" id="b3next">Bo'lish ▶</button>
+        <span class="stat" style="align-self:center;margin-left:8px">Chuqurlik: <b id="d3" style="display:inline;font-size:22px">0</b></span>
+      </div>
+    </div>
+    <div class="col a" style="--d:3">
+      <svg id="t3" width="510" height="410" viewBox="0 0 510 410"></svg>
+      <div class="card" style="font-size:16px;line-height:1.5;color:var(--muted)">Chegara qanday tanlanadi? Hamma variant sinab ko'riladi va <b style="color:var(--text)">guruh ichidagi xato (MSE) eng kichik</b> bo'lgani olinadi.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="slide" data-n="4">
+  <h2 class="a"><span class="num">03</span>Bitta daraxtning muammosi</h2>
+  <p class="sub a" style="--d:1">Juda chuqur daraxt ma'lumotni <b class="rd">yodlab oladi</b> — bu <b>overfitting</b></p>
+  <div class="row">
+    <div class="col a" style="--d:2">
+      <canvas id="c4" width="680" height="400"></canvas>
+      <div class="legend"><span><i style="background:var(--blue)"></i>O'rganilgan uylar</span><span><i style="background:var(--amber)"></i>Yangi uylar (test)</span><span><i style="background:var(--green)"></i>Daraxt bashorati</span></div>
+    </div>
+    <div class="col a" style="--d:3;width:440px">
+      <div class="card">
+        <div class="range"><label>max_depth</label><input type="range" id="r4" min="1" max="14" value="1"><output id="o4">1</output></div>
+        <div class="btns" style="margin-top:12px">
+          <button class="btn primary" id="b4auto">▶ Avto</button>
+          <button class="btn" id="b4shuf">🔀 Ma'lumotni biroz o'zgartirish</button>
+        </div>
+      </div>
+      <canvas id="c4b" width="440" height="220"></canvas>
+      <div class="row">
+        <div class="stat card" style="flex:1">O'rganilgan xato<b class="bl" id="e4tr">—</b></div>
+        <div class="stat card" style="flex:1">Yangi uylardagi xato<b class="am" id="e4te">—</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section class="slide" data-n="5">
+  <h2 class="a"><span class="num">04</span>Olomon donoligi</h2>
+  <p class="sub a" style="--d:1">Ko'p <b>mustaqil</b> taxminlarning o'rtachasi — bitta taxmindan aniqroq</p>
+  <div class="row">
+    <div class="col a" style="--d:2;width:330px">
+      <svg id="jar" width="330" height="300" viewBox="0 0 330 300"></svg>
+      <div class="card golton">📜 <b>1906, Frensis Golton.</b> ~800 kishi buqa vaznini taxmin qilgan. Hech kim topmagan, lekin <b class="hl">o'rtacha taxmin haqiqiy vazndan 1 funt</b> farq qilgan!</div>
+    </div>
+    <div class="col a" style="--d:3;flex:1">
+      <canvas id="c5" width="790" height="340"></canvas>
+      <div class="row">
+        <div class="stat card" style="flex:1">Taxminlar soni<b id="n5">0</b></div>
+        <div class="stat card" style="flex:1">Bitta odamning o'rtacha xatosi<b class="rd" id="e5one">—</b></div>
+        <div class="stat card" style="flex:1">Olomon o'rtachasining xatosi<b class="hl" id="e5crowd">—</b></div>
+      </div>
+      <div class="btns"><button class="btn primary" id="b5go">▶ Taxminlarni boshlash</button><button class="btn" id="b5re">↺ Qayta</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section class="slide" data-n="6">
+  <h2 class="a"><span class="num">05</span>1-hiyla: Bootstrap</h2>
+  <p class="sub a" style="--d:1">Har bir daraxt uchun ma'lumot <b class="hl">qaytarib solib</b> tasodifiy tanlanadi → har bir daraxt boshqacha</p>
+  <div class="ballzone a" style="--d:2" id="bz">
+    <div style="position:absolute;left:0;top:6px;font-size:16px;color:var(--muted)">Asl ma'lumot (10 ta uy):</div>
+  </div>
+  <div class="btns a" style="--d:3;position:absolute;left:64px;bottom:64px;align-items:center">
+    <button class="btn primary" id="b6go">▶ Tanlash</button>
+    <button class="btn" id="b6new">🔀 Yangi tanlov</button>
+    <span style="font-size:17px;color:var(--muted);margin-left:12px">Har bir daraxt o'rtacha <b class="hl">~63%</b> uyni ko'radi, <b class="am">~37%</b> chetda qoladi → <b class="am">OOB</b> (tekin test!)</span>
+  </div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section class="slide" data-n="7">
+  <h2 class="a"><span class="num">06</span>2-hiyla: Tasodifiy belgilar</h2>
+  <p class="sub a" style="--d:1">Har bir bo'linishda daraxt faqat <b class="hl">bir nechta tasodifiy belgini</b> ko'radi (<code>max_features</code>)</p>
+  <div class="col">
+    <div class="row a" style="--d:2;align-items:center;justify-content:space-between">
+      <div class="chips" id="chips7"></div>
+      <div class="btns">
+        <button class="btn" id="b7all">Hamma belgilar</button>
+        <button class="btn" id="b7rand">Tasodifiy 2 ta belgi</button>
+        <button class="btn primary" id="b7re">🔀 Qayta</button>
+      </div>
+    </div>
+    <div class="tcards a" style="--d:3" id="tcards7"></div>
+    <div class="warn a" style="--d:4" id="warn7"></div>
+  </div>
+</section>
+
+<!-- ================= 8 ================= -->
+<section class="slide" data-n="8">
+  <h2 class="a"><span class="num">07</span>Bashorat = daraxtlar o'rtachasi</h2>
+  <p class="sub a" style="--d:1">Har bir daraxt shovqinli, ammo ularning <b class="hl">o'rtachasi</b> silliq va aniq</p>
+  <div class="row">
+    <div class="col a" style="--d:2">
+      <canvas id="c8" width="720" height="420"></canvas>
+      <div class="legend"><span><i style="background:var(--green)"></i>Alohida daraxtlar</span><span><i style="background:#fff"></i>O'rmon (o'rtacha)</span><span><i style="background:var(--blue)"></i>Ma'lumot</span></div>
+    </div>
+    <div class="col a" style="--d:3;width:420px">
+      <div class="formula">ŷ(x) = <span class="hl">1/N</span> · Σ<sub>i=1..N</sub> h<sub>i</sub>(x)</div>
+      <div class="card">
+        <div class="range"><label>n_estimators</label><input type="range" id="r8" min="1" max="100" value="1"><output id="o8">1</output></div>
+        <div class="btns" style="margin-top:12px"><button class="btn primary" id="b8go">▶ Daraxt qo'shish</button><button class="btn" id="b8re">↺ 1 ga qaytarish</button></div>
+      </div>
+      <canvas id="c8b" width="420" height="230"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9 ================= -->
+<section class="slide" data-n="9">
+  <h2 class="a"><span class="num">08</span>Amaliyot: parametrlar va kod</h2>
+  <p class="sub a" style="--d:1">Jonli model: 300 ta uyda o'qitilgan, 200 ta <b>yangi</b> uyda tekshiriladi</p>
+  <div class="row">
+    <div class="col a" style="--d:2;width:560px">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="range"><label>n_estimators</label><input type="range" id="p_n" min="1" max="200" value="100"><output id="po_n">100</output></div>
+        <div class="range"><label>max_depth</label><input type="range" id="p_d" min="1" max="21" value="21"><output id="po_d">∞</output></div>
+        <div class="range"><label>min_samples_leaf</label><input type="range" id="p_l" min="1" max="30" value="1"><output id="po_l">1</output></div>
+        <div class="range"><label>max_features</label><input type="range" id="p_f" min="1" max="5" value="2"><output id="po_f">2</output></div>
+      </div>
+      <div class="row">
+        <div class="stat card" style="flex:1">Test R²<b class="hl" id="s9r2">—</b></div>
+        <div class="stat card" style="flex:1">OOB R²<b class="am" id="s9oob">—</b></div>
+        <div class="stat card" style="flex:1">O'rtacha xato<b id="s9mae">—</b></div>
+      </div>
+      <div class="card"><div style="font-size:15px;color:var(--muted);margin-bottom:4px">Belgilar muhimligi (feature_importances_)</div><div id="imp9"></div></div>
+    </div>
+    <div class="col a" style="--d:3;flex:1">
+<pre class="code" id="code9"><span class="k">from</span> sklearn.ensemble <span class="k">import</span> RandomForestRegressor
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> train_test_split
+
+X_train, X_test, y_train, y_test = <span class="f">train_test_split</span>(
+    X, y, test_size=<span class="n">0.2</span>, random_state=<span class="n">42</span>)
+
+model = <span class="f">RandomForestRegressor</span>(
+    n_estimators=<span class="n" id="cv_n">100</span>,     <span class="c"># daraxtlar soni</span>
+    max_depth=<span class="n" id="cv_d">None</span>,       <span class="c"># chuqurlik</span>
+    min_samples_leaf=<span class="n" id="cv_l">1</span>,   <span class="c"># bargda min. namuna</span>
+    max_features=<span class="n" id="cv_f">2</span>,       <span class="c"># har bo'linishda belgi</span>
+    oob_score=<span class="n">True</span>,
+    random_state=<span class="n">42</span>)
+
+model.<span class="f">fit</span>(X_train, y_train)          <span class="c"># o'qitish</span>
+y_pred = model.<span class="f">predict</span>(X_test)       <span class="c"># bashorat</span>
+
+<span class="f">print</span>(model.<span class="f">score</span>(X_test, y_test))   <span class="c"># R²</span>
+<span class="f">print</span>(model.oob_score_)              <span class="c"># OOB R²</span>
+<span class="f">print</span>(model.feature_importances_)</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="slide" data-n="10">
+  <h2 class="a"><span class="num">09</span>Xulosa</h2>
+  <div class="row" style="margin-top:14px">
+    <div class="col" style="flex:1">
+      <div class="ideas">
+        <div class="idea a" style="--d:1"><div class="ic">🌳</div><div><b>Daraxt</b><span>Savollar zanjiri. Bargda — guruhning o'rtachasi.</span></div></div>
+        <div class="idea a" style="--d:2"><div class="ic">⚠️</div><div><b>Muammo</b><span>Bitta daraxt yodlab oladi va beqaror.</span></div></div>
+        <div class="idea a" style="--d:3"><div class="ic">🎲</div><div><b>Tasodif</b><span>Bootstrap + tasodifiy belgilar → turli daraxtlar.</span></div></div>
+        <div class="idea a" style="--d:4"><div class="ic">🌲</div><div><b>O'rmon</b><span>O'rtachasi — aniq va barqaror bashorat.</span></div></div>
+      </div>
+      <div class="pc a" style="--d:5">
+        <div class="card"><h4 class="hl">✅ Afzalliklari</h4><ul>
+          <li>Kam sozlash bilan yaxshi natija</li><li>Normallashtirish shart emas</li><li>Belgilar muhimligini beradi</li><li>Overfittingga chidamli, OOB baho</li></ul></div>
+        <div class="card"><h4 class="rd">❌ Kamchiliklari</h4><ul>
+          <li>Sekinroq, ko'p xotira oladi</li><li>Bitta daraxtdek oson izohlanmaydi</li><li>Ma'lumot chegarasidan tashqariga <b>ekstrapolyatsiya qilmaydi</b></li></ul></div>
+      </div>
+    </div>
+    <div class="a" style="--d:3;width:300px">
+      <div class="qr-card">
+        <div class="qr" id="qr10"></div>
+        <p style="font-size:20px">🎮 Endi siz o'ynang!</p>
+        <p style="font-weight:500;font-size:15px;margin-top:4px">Uy narxini taxmin qiling va o'rmonni yenga olasizmi?</p>
+        <small class="qr-url"></small>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<div id="bar">
+  <button id="prevBtn" title="Oldingi (←)">◀</button>
+  <span class="count" id="count">1 / 10</span>
+  <button id="nextBtn" title="Keyingi (→)">▶</button>
+  <span class="grow"></span>
+  <button id="notesBtn" title="Skript (N)">📝 Skript</button>
+  <button id="playBtn" title="O'yin sahifasi">🎮 O'yin</button>
+  <button id="fsBtn" title="To'liq ekran (F)">⛶</button>
+  <button id="helpBtn" title="Yordam (?)">?</button>
+</div>
+<div id="notes"></div>
+<div id="help">
+  <b>Boshqaruv</b><br>
+  <kbd>→</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd> — keyingi slayd<br>
+  <kbd>←</kbd> <kbd>PageUp</kbd> — oldingi slayd<br>
+  <kbd>N</kbd> — ma'ruzachi skripti &nbsp; <kbd>F</kbd> — to'liq ekran<br>
+  <kbd>1</kbd>…<kbd>9</kbd>, <kbd>0</kbd> — slaydga o'tish<br>
+  Telefonda: chapga/o'ngga suring
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="scripts-data.js"></script>
+<script src="rf.js"></script>
+<script src="deck.js"></script>
+<script src="slides.js"></script>
+</body>
+</html>

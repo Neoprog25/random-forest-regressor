@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O'rmon bilan bellashuv</title>
+<meta name="description" content="Random Forest Regressor — o'yin, tajriba va viktorina">
+<meta name="theme-color" content="#08120e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
+<style>
+:root { --bg:#08120e; --panel:#10221a; --panel2:#153024; --line:#234536; --text:#eaf4ee; --muted:#92ac9f;
+  --green:#3ddc84; --green2:#1fa865; --amber:#ffb547; --blue:#5aa9ff; --red:#ff6b6b; --purple:#b48cff;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { min-height: 100vh; padding-bottom: 40px; background: radial-gradient(800px 400px at 50% -100px, #12301f, transparent 70%), var(--bg); }
+.wrap { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+header { padding: 18px 0 10px; text-align: center; }
+header h1 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -.3px; }
+header h1 span { color: var(--green); }
+header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.tabs { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; padding: 10px 0; background: linear-gradient(var(--bg) 80%, transparent); }
+.tabs button { background: var(--panel); border: 1px solid var(--line); color: var(--muted); border-radius: 12px; padding: 11px 4px; font: 700 14px inherit; font-family: inherit; cursor: pointer; }
+.tabs button.on { background: var(--green); color: #052012; border-color: var(--green); }
+.view { display: none; animation: fade .35s ease; }
+.view.on { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+h2 { font-size: 20px; margin: 4px 0 10px; }
+.muted { color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 14px; padding: 13px 16px; font: 700 16px inherit; font-family: inherit; cursor: pointer; transition: transform .1s, background .15s; }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--green); color: #052012; border-color: var(--green); }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .45; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+
+/* O'yin */
+.hero { text-align: center; padding: 22px 16px; }
+.hero .big { font-size: 64px; line-height: 1; }
+.vsline { display: flex; justify-content: center; gap: 14px; margin: 14px 0; font-weight: 800; }
+.vsline div { background: var(--panel2); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+.roundbar { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.dots { display: flex; gap: 5px; } .dots i { width: 22px; height: 6px; border-radius: 3px; background: var(--line); } .dots i.done { background: var(--green); } .dots i.cur { background: var(--amber); }
+.house { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.feat { background: var(--panel2); border-radius: 12px; padding: 10px 12px; }
+.feat small { display: block; color: var(--muted); font-size: 12px; }
+.feat b { font-size: 19px; }
+.feat.wide { grid-column: span 2; }
+.hint { font-size: 13.5px; color: var(--muted); }
+.hint table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+.hint td, .hint th { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: center; }
+.hint th { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+.hint td:last-child { color: var(--amber); font-weight: 700; font-family: var(--mono); }
+.guess { text-align: center; }
+.guess .val { font-family: var(--mono); font-size: 46px; font-weight: 700; color: var(--blue); margin: 4px 0 8px; }
+.stepper { display: grid; grid-template-columns: 54px 1fr 54px; gap: 10px; align-items: center; }
+.stepper button { height: 46px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-size: 22px; font-weight: 800; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; background: var(--line); border-radius: 8px; outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); border: 4px solid var(--bg); box-shadow: 0 0 0 2px var(--blue); }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--blue); border: 4px solid var(--bg); }
+.green-thumb::-webkit-slider-thumb { background: var(--green) !important; box-shadow: 0 0 0 2px var(--green) !important; }
+.res { display: flex; flex-direction: column; gap: 10px; }
+.rline { display: grid; grid-template-columns: 96px 1fr 70px; gap: 8px; align-items: center; font-size: 14px; }
+.rline .lab { font-weight: 700; }
+.rline .bar { position: relative; height: 26px; background: #0b1914; border-radius: 8px; overflow: hidden; }
+.rline .bar div { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; width: 0; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.rline .bar .truth { position: absolute; top: -2px; bottom: -2px; width: 3px; background: #fff; z-index: 2; transition: left .6s; }
+.rline .num { font-family: var(--mono); font-weight: 700; text-align: right; }
+.err { font-size: 12px; color: var(--muted); display: block; }
+.strip { position: relative; height: 46px; background: #0b1914; border-radius: 10px; margin-top: 6px; }
+.strip i { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--green); opacity: .5; transition: left .6s ease, opacity .6s; }
+.strip .avg { position: absolute; top: 4px; bottom: 4px; width: 4px; margin-left: -2px; background: var(--green); border-radius: 2px; }
+.strip .tru { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; }
+.verdict { text-align: center; font-size: 18px; font-weight: 800; padding: 6px 0; }
+.score { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; text-align: center; }
+.score div { background: var(--panel2); border-radius: 12px; padding: 10px 4px; }
+.score b { display: block; font-family: var(--mono); font-size: 22px; }
+.score small { color: var(--muted); font-size: 12px; }
+.winner { font-size: 54px; text-align: center; }
+.pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Tajriba */
+#sand { width: 100%; border-radius: 14px; background: #0b1914; border: 1px solid var(--line); touch-action: none; display: block; }
+.ctl { display: grid; grid-template-columns: 112px 1fr 40px; gap: 10px; align-items: center; margin: 12px 0; font-size: 14px; }
+.ctl label { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+.ctl output { font-family: var(--mono); font-weight: 700; color: var(--green); text-align: right; }
+.chk { display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 6px 0 12px; }
+.chk input { width: 22px; height: 22px; accent-color: var(--green); }
+
+/* Viktorina */
+.q { font-size: 18px; font-weight: 700; line-height: 1.4; margin: 4px 0 14px; }
+.opt { display: block; width: 100%; text-align: left; background: var(--panel2); border: 2px solid var(--line); color: var(--text); border-radius: 14px; padding: 14px; margin-bottom: 8px; font: 600 15.5px inherit; font-family: inherit; cursor: pointer; line-height: 1.35; }
+.opt.ok { border-color: var(--green); background: rgba(61,220,132,.15); }
+.opt.bad { border-color: var(--red); background: rgba(255,107,107,.12); }
+.explain { background: rgba(90,169,255,.1); border-left: 3px solid var(--blue); padding: 10px 12px; border-radius: 8px; font-size: 14.5px; line-height: 1.5; margin: 6px 0 12px; }
+.progress { height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+.progress div { height: 100%; background: var(--green); transition: width .4s; }
+footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
+footer a { color: var(--green); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🌲 <span>Random Forest</span> o'yinlari</h1>
+    <p>O'rmon bilan bellashing, model bilan o'ynang, bilimingizni sinang</p>
+  </header>
+  <nav class="tabs">
+    <button data-v="game" class="on">🏠 Bellashuv</button>
+    <button data-v="sand">🧪 Tajriba</button>
+    <button data-v="quiz">❓ Viktorina</button>
+  </nav>
+
+  <!-- ============ BELLASHUV ============ -->
+  <section class="view on" id="v-game">
+    <div id="gStart" class="card hero">
+      <div class="big">🧑 ⚔️ 🌲</div>
+      <h2 style="margin-top:14px">Siz vs Random Forest</h2>
+      <p class="muted" style="line-height:1.5;margin:0 0 6px">Sizga uyning ma'lumotlari ko'rsatiladi. Narxini taxmin qiling!<br>Siz bilan birga <b style="color:var(--amber)">bitta daraxt</b> va <b style="color:var(--green)">100 daraxtli o'rmon</b> ham taxmin qiladi.</p>
+      <div class="vsline"><div style="color:var(--blue)">🧑 Siz</div><div style="color:var(--amber)">🌳 1 daraxt</div><div style="color:var(--green)">🌲 O'rmon</div></div>
+      <p class="muted" style="font-size:14px">5 raund · Kim haqiqiy narxga yaqinroq bo'lsa, shuncha ko'p ochko oladi</p>
+      <button class="btn primary block" id="gGo" style="margin-top:10px">▶ Boshlash</button>
+    </div>
+
+    <div id="gPlay" style="display:none">
+      <div class="roundbar"><span id="gRound">1-raund / 5</span><div class="dots" id="gDots"></div></div>
+      <div class="card">
+        <h2 style="margin-top:0">🏠 Bu uy qancha turadi?</h2>
+        <div class="house" id="gHouse"></div>
+      </div>
+      <div class="card hint">
+        💡 <b style="color:var(--text)">Yaqin-atrofda sotilgan o'xshash uylar:</b>
+        <table id="gHint"></table>
+      </div>
+      <div class="card guess" id="gGuessBox">
+        <div class="muted" style="font-size:14px">Sizning taxminingiz</div>
+        <div class="val" id="gVal">$90k</div>
+        <div class="stepper"><button id="gMinus">−</button><input type="range" id="gRange" min="15" max="300" step="1" value="90"><button id="gPlus">+</button></div>
+        <button class="btn primary block" id="gSubmit" style="margin-top:14px">✅ Taxminni yuborish</button>
+      </div>
+      <div class="card" id="gResult" style="display:none">
+        <div class="verdict" id="gVerdict"></div>
+        <div class="res" id="gBars"></div>
+        <div style="margin-top:14px;font-size:13.5px" class="muted">🌲 O'rmon ichida 100 ta daraxtning har biri o'z taxminini berdi (yashil nuqtalar). O'rmon javobi — ularning <b style="color:var(--green)">o'rtachasi</b>. Oq chiziq — haqiqiy narx.</div>
+        <div class="strip" id="gStrip"></div>
+        <button class="btn primary block" id="gNext" style="margin-top:14px">Keyingi raund ▶</button>
+      </div>
+    </div>
+
+    <div id="gEnd" class="card" style="display:none"></div>
+  </section>
+
+  <!-- ============ TAJRIBA ============ -->
+  <section class="view" id="v-sand">
+    <div class="card">
+      <h2 style="margin-top:0">🧪 O'z ma'lumotingizda sinab ko'ring</h2>
+      <p class="muted" style="margin:0 0 10px;font-size:14px;line-height:1.5">Ekranga <b style="color:var(--text)">bosib nuqta qo'shing</b>. Random Forest darhol yangi nuqtalarga moslashadi. Daraxtlar sonini va chuqurligini o'zgartirib ko'ring.</p>
+      <canvas id="sand"></canvas>
+      <div class="ctl"><label>n_estimators</label><input type="range" class="green-thumb" id="sN" min="1" max="60" value="1"><output id="sNo">1</output></div>
+      <div class="ctl"><label>max_depth</label><input type="range" class="green-thumb" id="sD" min="1" max="11" value="11"><output id="sDo">∞</output></div>
+      <label class="chk"><input type="checkbox" id="sShow" checked> Alohida daraxtlarni ko'rsatish</label>
+      <div class="row">
+        <button class="btn" id="sRand">🎲 Yangi</button>
+        <button class="btn" id="sUndo">↩ Bekor</button>
+        <button class="btn" id="sClear">🧹 Tozalash</button>
+      </div>
+    </div>
+    <div class="card muted" style="font-size:14px;line-height:1.55">
+      <b style="color:var(--text)">Sinab ko'ring:</b><br>
+      1️⃣ Daraxtlar = 1, chuqurlik = ∞ → model har bir nuqtani yodlab oladi (overfitting).<br>
+      2️⃣ Daraxtlarni 30–60 ga oshiring → chiziq silliqlashadi.<br>
+      3️⃣ Bitta nuqtani juda baland qo'ying → bitta daraxt unga ko'p ergashadi, o'rmon esa kamroq.<br>
+      4️⃣ Nuqtalardan o'ngroqqa qarang → o'rmon ma'lumot chegarasidan tashqarida <b style="color:var(--text)">to'g'ri chiziq</b> chizadi (ekstrapolyatsiya qilmaydi).
+    </div>
+  </section>
+
+  <!-- ============ VIKTORINA ============ -->
+  <section class="view" id="v-quiz">
+    <div class="card" id="quiz"></div>
+  </section>
+
+  <footer>Random Forest Regressor taqdimoti · <a href="index.html">Slaydlar</a></footer>
+</div>
+
+<script src="rf.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
